@@ -39,6 +39,12 @@ type Config struct {
 	CDNBaseURL        string
 	// S3PublicDomain optional public domain for bucket (e.g., <bucketUUID>.selstorage.ru)
 	S3PublicDomain string
+
+	// Local file storage (storyboard photos) served directly from this server.
+	// UploadDir — папка на диске (в проде — том Docker), UploadBaseURL — базовый
+	// публичный адрес (если пусто, вычисляется из входящего запроса).
+	UploadDir     string
+	UploadBaseURL string
 }
 
 func Load() *Config {
@@ -69,6 +75,9 @@ func Load() *Config {
 		S3UsePathStyle:    parseBool(getEnv("S3_USE_PATH_STYLE", "true")),
 		CDNBaseURL:        getEnv("CDN_BASE_URL", ""),
 		S3PublicDomain:    getEnv("S3_PUBLIC_DOMAIN", ""),
+
+		UploadDir:     getEnv("UPLOAD_DIR", "./uploads"),
+		UploadBaseURL: getEnv("UPLOAD_BASE_URL", ""),
 	}
 }
 

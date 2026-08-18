@@ -15,6 +15,7 @@ type Services struct {
 	Publication  PublicationService
 	Activity     ActivityService
 	Notification NotificationService
+	ShotPlan     ShotPlanService
 	Repos        *repository.Repositories
 }
 
@@ -34,6 +35,9 @@ type Deps struct {
 	// запросов к Telegram Bot API и Telegram Gateway через внешний воркер.
 	TelegramAPIBaseURL  string
 	TelegramProxySecret string
+	// Локальное хранилище загруженных файлов (раскадровка).
+	UploadDir     string
+	UploadBaseURL string
 }
 
 // NewServices создаёт все сервисы
@@ -68,6 +72,7 @@ func NewServices(deps Deps) *Services {
 			deps.TelegramAPIBaseURL,
 			deps.TelegramProxySecret,
 		),
-		Repos: deps.Repos,
+		ShotPlan: NewShotPlanService(deps.Repos.ShotPlan, deps.Storage, deps.UploadDir, deps.UploadBaseURL),
+		Repos:    deps.Repos,
 	}
 }

@@ -10,6 +10,7 @@
     "stylelint": "stylelint \"**/*.{css,scss}\"",
     "stylelint:fix": "stylelint \"**/*.{css,scss}\" --fix",
     "preview": "vite preview",
+    "test": "vitest run",
     "format": "prettier --write .",
     "serv": "cloudflared tunnel --url http://localhost:5173",
     "servg": "ngrok http http://localhost:5173",

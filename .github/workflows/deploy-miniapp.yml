@@ -1,0 +1,93 @@
+name: Deploy Mini App to Backend Servers
+
+on:
+  workflow_dispatch:
+
+  push:
+    branches:
+      - backend
+      - main
+    paths:
+      - "telegram/miniapp/**"
+      - ".github/workflows/deploy-miniapp.yml"
+
+jobs:
+  validate-manual-branch:
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref_name != 'backend' && github.ref_name != 'main' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Unsupported branch for manual deploy
+        run: |
+          echo "Manual mini app deploy is allowed only from 'backend' (test) or 'main' (prod)."
+          echo "Selected branch: '${{ github.ref_name }}'"
+          exit 1
+
+  deploy-test-miniapp:
+    if: ${{ github.ref_name == 'backend' }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Copy mini app to test server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: root
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          source: "telegram/miniapp/**"
+          target: "/root"
+
+      - name: Deploy mini app on test server
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: root
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          script: |
+            cd /root/telegram/miniapp
+
+            cat > .env.miniapp <<'EOF'
+            MINIAPP_HOST=app.tarelka-api.ru
+            VITE_BASE_URL=https://tarelka-api.ru/api
+            EOF
+
+            docker network create tarelka-network || true
+            docker compose --env-file .env.miniapp -f docker-compose.yml build
+            docker compose --env-file .env.miniapp -f docker-compose.yml up -d --remove-orphans
+
+  deploy-prod-miniapp:
+    if: ${{ github.ref_name == 'main' }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Copy mini app to production server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: 193.187.94.235
+          username: root
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          source: "telegram/miniapp/**"
+          target: "/root"
+
+      - name: Deploy mini app on production server
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: 193.187.94.235
+          username: root
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          script: |
+            cd /root/telegram/miniapp
+
+            cat > .env.miniapp <<'EOF'
+            MINIAPP_HOST=app.tarelka-kino.ru
+            VITE_BASE_URL=https://tarelka-kino.ru/api
+            EOF
+
+            docker network create tarelka-network || true
+            docker compose --env-file .env.miniapp -f docker-compose.yml build
+            docker compose --env-file .env.miniapp -f docker-compose.yml up -d --remove-orphans

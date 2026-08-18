@@ -15,6 +15,7 @@ type Repositories struct {
 	Notification NotificationRepository
 	RegLog       RegistrationLogRepository
 	Master       MasterRepository
+	ShotPlan     ShotPlanRepository
 }
 
 // NewRepositories создаёт все репозитории
@@ -29,5 +30,6 @@ func NewRepositories(pool *pgxpool.Pool) *Repositories {
 		Notification: NewNotificationRepository(pool),
 		RegLog:       NewRegistrationLogRepository(pool),
 		Master:       NewMasterRepository(pool),
+		ShotPlan:     NewShotPlanRepository(pool),
 	}
 }

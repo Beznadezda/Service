@@ -1,0 +1,418 @@
+// ─── Карточка кадра ──────────────────────────────────────────────────────────
+.cardWrap {
+  list-style: none;
+  margin-bottom: 10px;
+}
+
+// ─── Плашка перестановки (между кадрами) — отличается от карточки ────────────
+.transition {
+  background: transparent;
+  border: none;
+  color: var(--tertiary-text-color);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  font-family: inherit;
+  font-size: 11px;
+  gap: 4px;
+  margin: 0 0 8px 22px;
+  padding: 3px 0;
+  position: relative;
+  text-align: left;
+  width: 100%;
+}
+
+.transition::before {
+  border-left: 2px dashed var(--secondary-card-bg);
+  bottom: -8px;
+  content: '';
+  left: -12px;
+  position: absolute;
+  top: -8px;
+}
+
+.transitionHead {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.transitionTime {
+  background: rgb(228, 160, 206, 0.14);
+  border: 1px solid rgb(228, 160, 206, 0.4);
+  border-radius: 20px;
+  color: var(--accent-color);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 10px;
+}
+
+.transitionDepts {
+  color: var(--tertiary-text-color);
+  font-size: 11px;
+}
+
+.transitionEdit {
+  color: var(--tertiary-text-color);
+  font-size: 12px;
+  margin-left: auto;
+}
+
+.transitionNotes {
+  color: var(--text-color-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-left: 24px;
+}
+
+.transitionNote {
+  font-size: 11px;
+}
+
+.transitionNote b {
+  color: var(--text-color);
+  font-weight: 600;
+}
+
+.card {
+  align-items: flex-start;
+  background: var(--card-bg);
+  border-radius: 16px;
+  display: flex;
+  gap: 12px;
+  padding: 12px;
+  position: relative;
+}
+
+.cardConflict {
+  outline: 1px solid var(--red);
+}
+
+.handle {
+  align-items: center;
+  align-self: stretch;
+  color: var(--tertiary-text-color);
+  cursor: grab;
+  display: flex;
+  font-size: 20px;
+  padding: 0 2px;
+  touch-action: none;
+  user-select: none;
+}
+
+.thumbBox {
+  background: var(--secondary-card-bg);
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  flex-shrink: 0;
+  height: 64px;
+  overflow: hidden;
+  padding: 0;
+  position: relative;
+  width: 64px;
+}
+
+.thumb {
+  height: 100%;
+  object-fit: contain;
+  width: 100%;
+}
+
+.thumbPlaceholder {
+  align-items: center;
+  color: var(--tertiary-text-color);
+  display: flex;
+  font-size: 22px;
+  height: 100%;
+  justify-content: center;
+  width: 100%;
+}
+
+.uploading {
+  align-items: center;
+  background: rgb(0, 0, 0, 0.45);
+  color: var(--text-color);
+  display: flex;
+  font-size: 11px;
+  inset: 0;
+  justify-content: center;
+  position: absolute;
+}
+
+.body {
+  flex: 1;
+  min-width: 0;
+}
+
+.headerRow {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.scene {
+  background: var(--accent-color);
+  border-radius: 8px;
+  color: #010101;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 8px;
+}
+
+.time {
+  color: var(--text-color-secondary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.dur {
+  color: var(--tertiary-text-color);
+  font-size: 12px;
+}
+
+.modeTag {
+  color: var(--tertiary-text-color);
+  font-size: 12px;
+  margin-left: auto;
+}
+
+.pinIcon {
+  color: var(--accent-color);
+  font-size: 13px;
+}
+
+.desc {
+  -webkit-box-orient: vertical;
+  color: var(--text-color);
+  display: -webkit-box;
+  font-size: 14px;
+  -webkit-line-clamp: 2;
+  line-height: 1.35;
+  overflow: hidden;
+}
+
+.script {
+  color: var(--tertiary-text-color);
+  font-size: 12px;
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.badges {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.locBadge {
+  background: var(--tertialy-card-bg);
+  border-radius: 6px;
+  color: var(--text-color);
+  font-size: 11px;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 2px 8px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.badge {
+  background: var(--tertialy-card-bg);
+  border-radius: 6px;
+  color: var(--tertiary-text-color);
+  font-size: 11px;
+  padding: 2px 6px;
+}
+
+.badgeActive {
+  background: rgb(228, 160, 206, 0.18);
+  color: var(--accent-color);
+}
+
+.notesDot {
+  font-size: 11px;
+}
+
+// ─── Тулбар / страница ────────────────────────────────────────────────────────
+.headerBlock {
+  margin-bottom: 12px;
+  padding-top: 8px;
+}
+
+.planTitle {
+  color: var(--text-color);
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.planMeta {
+  color: var(--text-color-secondary);
+  font-size: 13px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.conflictBanner {
+  background: rgb(255, 93, 93, 0.14);
+  border-radius: 12px;
+  color: var(--red);
+  font-size: 13px;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+}
+
+.empty {
+  color: var(--tertiary-text-color);
+  font-size: 14px;
+  padding: 32px 8px;
+  text-align: center;
+}
+
+.addBtn {
+  margin: 8px 0 24px;
+  width: 100%;
+}
+
+.listReset {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+// ─── Панель авто-последовательности ─────────────────────────────────────────
+.bar {
+  background: var(--card-bg);
+  border: 1px solid var(--green);
+  border-radius: 16px;
+  bottom: calc(var(--TabBar-size) + 12px);
+  box-shadow: 0 8px 24px rgb(0, 0, 0, 0.4);
+  left: 12px;
+  padding: 12px 14px;
+  position: fixed;
+  right: 12px;
+  z-index: 50;
+}
+
+.barTitle {
+  color: var(--green);
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.barSavings {
+  color: var(--text-color-secondary);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 12px;
+  gap: 4px 12px;
+  margin-bottom: 10px;
+}
+
+.barActions {
+  display: flex;
+  gap: 8px;
+}
+
+// ─── Шиты (bottom sheet) ──────────────────────────────────────────────────────
+.sheet {
+  background: var(--sheet-bg-color);
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 8px 16px 32px;
+}
+
+.sheetTitle {
+  color: var(--text-color);
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.deptTitle {
+  color: var(--text-color-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  margin: 10px 0 4px;
+  text-transform: uppercase;
+}
+
+.sheetActions {
+  display: flex;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.uploaderRow {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.uploaderPreview {
+  background: var(--secondary-card-bg);
+  border-radius: 12px;
+  max-height: 240px;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.uploaderEmpty {
+  background: var(--secondary-card-bg);
+  border-radius: 12px;
+  flex-shrink: 0;
+  height: 72px;
+  width: 72px;
+}
+
+.hint {
+  color: var(--tertiary-text-color);
+  font-size: 12px;
+  margin-top: 6px;
+}
+
+.warn {
+  color: var(--red);
+  font-size: 12px;
+  margin-top: 6px;
+}
+
+.constraintRow {
+  align-items: center;
+  background: var(--card-bg);
+  border-radius: 12px;
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 8px 10px;
+}
+
+.constraintText {
+  color: var(--text-color);
+  flex: 1;
+  font-size: 13px;
+  min-width: 0;
+}

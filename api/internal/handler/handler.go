@@ -17,6 +17,7 @@ type Handler struct {
 	reference    *ReferenceHandler
 	publication  *PublicationHandler
 	notification *NotificationHandler
+	shotPlan     *ShotPlanHandler
 	authService  service.AuthService
 	services     *service.Services
 }
@@ -29,6 +30,7 @@ func NewHandler(services *service.Services) *Handler {
 		reference:    NewReferenceHandler(services.Reference),
 		publication:  NewPublicationHandler(services.Publication),
 		notification: NewNotificationHandler(services.Notification),
+		shotPlan:     NewShotPlanHandler(services.ShotPlan),
 		authService:  services.Auth,
 		services:     services,
 	}
@@ -200,6 +202,26 @@ func (h *Handler) RegisterRoutes(router *gin.Engine) {
 				notifs.GET("/incoming", h.notification.ListIncomingNotifications)
 				notifs.GET("/outgoing", h.notification.ListOutgoingNotifications)
 				notifs.GET("/:id", h.notification.GetNotification)
+			}
+
+			// Shot plans (ШП — шот-план съёмочного дня)
+			shotPlans := protected.Group("/shot-plans")
+			{
+				shotPlans.GET("", h.shotPlan.ListShotPlans)
+				shotPlans.POST("", h.shotPlan.CreateShotPlan)
+				shotPlans.GET("/:id", h.shotPlan.GetShotPlan)
+				shotPlans.PUT("/:id", h.shotPlan.UpdateShotPlan)
+				shotPlans.DELETE("/:id", h.shotPlan.DeleteShotPlan)
+				// Shots within a plan
+				shotPlans.POST("/:id/shots", h.shotPlan.CreateShot)
+				shotPlans.PUT("/:id/shots/reorder", h.shotPlan.ReorderShots)
+				shotPlans.PATCH("/:id/shots/:shotId", h.shotPlan.UpdateShot)
+				shotPlans.DELETE("/:id/shots/:shotId", h.shotPlan.DeleteShot)
+				// Storyboard photo: прямая загрузка файла на сервер (локальный диск)
+				shotPlans.POST("/:id/shots/:shotId/storyboard", h.shotPlan.UploadStoryboard)
+				// (запас на будущее) загрузка через S3 presign + confirm
+				shotPlans.POST("/:id/shots/:shotId/storyboard/presign", h.shotPlan.PresignStoryboard)
+				shotPlans.POST("/:id/shots/:shotId/storyboard/confirm", h.shotPlan.ConfirmStoryboard)
 			}
 		}
 	}
