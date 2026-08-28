@@ -1,0 +1,28 @@
+services:
+  miniapp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        VITE_BASE_URL: ${VITE_BASE_URL}
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.docker.network=tarelka-network'
+      - 'traefik.http.routers.miniapp.rule=Host(`${MINIAPP_HOST}`)'
+      - 'traefik.http.routers.miniapp.entrypoints=websecure'
+      - 'traefik.http.routers.miniapp.priority=1'
+      - 'traefik.http.routers.miniapp.tls=true'
+      - 'traefik.http.routers.miniapp.tls.certresolver=myresolver'
+      - 'traefik.http.services.miniapp.loadbalancer.server.port=80'
+      - 'traefik.http.routers.miniapp-web.rule=Host(`${MINIAPP_HOST}`)'
+      - 'traefik.http.routers.miniapp-web.entrypoints=web'
+      - 'traefik.http.routers.miniapp-web.middlewares=miniapp-redirect-to-https'
+      - 'traefik.http.middlewares.miniapp-redirect-to-https.redirectscheme.scheme=https'
+    restart: unless-stopped
+    networks:
+      - tarelka-network
+
+networks:
+  tarelka-network:
+    external: true
+    name: tarelka-network

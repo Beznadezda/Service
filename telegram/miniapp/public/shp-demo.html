@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+    <title>ШП — предпросмотр интерфейса</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #010101;
+        --card: #393939;
+        --card2: #5e5e5e;
+        --card3: #484848;
+        --text: #fff;
+        --text2: #b8b8b8;
+        --text3: #8f8f8f;
+        --accent: #e4a0ce;
+        --green: #abdb9f;
+        --red: #ff5d5d;
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: 'Montserrat', sans-serif;
+        padding: 16px 14px 140px;
+        max-width: 560px;
+        margin: 0 auto;
+        min-height: 100vh;
+      }
+      .demoNote {
+        background: rgb(228, 160, 206, 0.1);
+        border: 1px solid rgb(228, 160, 206, 0.35);
+        border-radius: 12px;
+        color: var(--text2);
+        font-size: 12px;
+        line-height: 1.5;
+        margin-bottom: 16px;
+        padding: 10px 12px;
+      }
+      .demoNote b { color: var(--accent); }
+      h1 { font-size: 22px; font-weight: 700; }
+      .meta { color: var(--text2); font-size: 13px; margin-top: 4px; }
+      .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+      button { font-family: inherit; cursor: pointer; border: none; }
+      .btn {
+        border-radius: 12px; font-size: 14px; font-weight: 600;
+        padding: 10px 16px; transition: transform 0.15s, opacity 0.15s;
+      }
+      .btn:active { transform: scale(0.97); }
+      .btn-accent { background: var(--accent); color: #010101; }
+      .btn-green { background: var(--green); color: #010101; }
+      .btn-default { background: var(--card); color: var(--text); }
+      .btn-ghost { background: transparent; color: var(--text2); border: 1px solid var(--card2); }
+      .btn[disabled] { opacity: 0.4; pointer-events: none; }
+
+      .card {
+        background: var(--card); border-radius: 16px; padding: 12px;
+        margin-bottom: 10px; display: flex; gap: 12px; align-items: flex-start;
+        position: relative;
+      }
+      .card.conflict { outline: 1px solid var(--red); }
+      .rowbtns { display: flex; flex-direction: column; gap: 2px; }
+      .iconbtn {
+        background: transparent; color: var(--text3); font-size: 16px;
+        line-height: 1; padding: 2px 4px; border-radius: 6px;
+      }
+      .iconbtn:hover { color: var(--text); }
+      .thumb {
+        width: 64px; height: 64px; border-radius: 12px; background: var(--card2);
+        flex-shrink: 0; overflow: hidden; display: flex; align-items: center;
+        justify-content: center; font-size: 22px; cursor: pointer; border: none; color: var(--text3);
+      }
+      .thumb img { width: 100%; height: 100%; object-fit: contain; }
+      .body { flex: 1; min-width: 0; }
+      .hrow { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+      .scene { background: var(--accent); color: #010101; font-size: 12px; font-weight: 700; border-radius: 8px; padding: 2px 8px; }
+      .time { color: var(--text2); font-size: 13px; font-weight: 600; }
+      .dur { color: var(--text3); font-size: 12px; }
+      .mode { color: var(--text3); font-size: 12px; margin-left: auto; }
+      .pin { color: var(--accent); font-size: 13px; }
+      .desc { font-size: 14px; line-height: 1.35; }
+      .script { color: var(--text3); font-size: 12px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+      .chip { background: rgb(139, 92, 246, 0.22); color: #d4c4ff; font-size: 11px; border-radius: 20px; padding: 2px 10px; }
+      .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; align-items: center; }
+      .loc { background: var(--card3); color: var(--text); font-size: 11px; border-radius: 6px; padding: 2px 8px; }
+      .badge { background: var(--card3); color: var(--text3); font-size: 11px; border-radius: 6px; padding: 2px 6px; }
+      .badge.active { background: rgb(228, 160, 206, 0.18); color: var(--accent); }
+      .cardhint { color: var(--text3); font-size: 11px; margin-top: 8px; }
+
+      /* Плашка перестановки — отличается от карточки кадра */
+      .transition { position: relative; display: flex; flex-direction: column; gap: 4px; margin: 0 0 8px 22px; padding: 3px 0; font-size: 11px; color: var(--text3); cursor: pointer; }
+      .transition::before { content: ''; position: absolute; left: -12px; top: -8px; bottom: -8px; border-left: 2px dashed var(--card2); }
+      .transitionHead { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+      .transitionTime { background: rgb(228, 160, 206, 0.14); border: 1px solid rgb(228, 160, 206, 0.4); color: var(--accent); font-weight: 700; border-radius: 20px; padding: 2px 10px; }
+      .transitionEdit { margin-left: auto; color: var(--text3); font-size: 12px; }
+      .transitionNotes { display: flex; flex-direction: column; gap: 2px; padding-left: 24px; color: var(--text2); }
+      .transitionNotes b { color: var(--text); font-weight: 600; }
+
+      .bar {
+        position: fixed; left: 12px; right: 12px; bottom: 16px; max-width: 536px; margin: 0 auto;
+        background: var(--card); border: 1px solid var(--green); border-radius: 16px;
+        padding: 12px 14px; box-shadow: 0 8px 24px rgb(0, 0, 0, 0.5);
+      }
+      .bar .t { color: var(--green); font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+      .bar .s { color: var(--text2); font-size: 12px; display: flex; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 10px; }
+      .bar .a { display: flex; gap: 8px; }
+
+      .overlay { position: fixed; inset: 0; background: rgb(0, 0, 0, 0.5); opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 30; }
+      .overlay.open { opacity: 1; pointer-events: auto; }
+      .sheet {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+        background: #1b1b1b; border-radius: 20px 20px 0 0; padding: 8px 16px 28px;
+        max-height: 90vh; overflow-y: auto; transform: translateY(100%); transition: transform 0.25s;
+        max-width: 560px; margin: 0 auto;
+      }
+      .sheet.open { transform: translateY(0); }
+      .grip { width: 40px; height: 4px; background: var(--card2); border-radius: 4px; margin: 6px auto 14px; }
+      .sheet h2 { font-size: 18px; margin-bottom: 12px; }
+      .field { margin-bottom: 12px; }
+      .field label { color: var(--text2); font-size: 12px; display: block; margin-bottom: 4px; }
+      .field input, .field textarea, .field select {
+        width: 100%; background: var(--card); border: 1px solid var(--card2); color: var(--text);
+        border-radius: 10px; padding: 10px; font-family: inherit; font-size: 14px;
+      }
+      .field textarea { resize: vertical; min-height: 44px; }
+      .seg { display: flex; gap: 6px; }
+      .seg button { flex: 1; background: var(--card); color: var(--text2); border: 1px solid var(--card2); border-radius: 10px; padding: 8px; font-size: 13px; }
+      .seg button.on { background: var(--accent); color: #010101; border-color: var(--accent); }
+      .sheetActions { display: flex; gap: 8px; margin-top: 18px; }
+      .deptTitle { color: var(--text2); font-size: 12px; font-weight: 600; text-transform: uppercase; margin: 12px 0 6px; }
+    </style>
+  </head>
+  <body>
+    <div class="demoNote">
+      <b>Предпросмотр интерфейса ШП.</b> Это витрина того, что появилось в приложении:
+      карточки кадров, кнопка «Авто-последовательность» (использует реальный алгоритм
+      расстановки), редактирование кадра и загрузка раскадровки. Данные — пример, всё
+      работает прямо в браузере. В настоящем приложении план сохраняется на сервере и
+      открывается внутри Telegram.
+    </div>
+
+    <h1 id="title">ШП — Смена 12</h1>
+    <div class="meta" id="meta"></div>
+
+    <div class="toolbar">
+      <button class="btn btn-accent" id="autoBtn">✨ Авто-последовательность</button>
+      <button class="btn btn-default" id="meetingBtn">Изменения после встречи</button>
+      <button class="btn btn-ghost" id="addBtn">+ Кадр</button>
+    </div>
+
+    <div id="list"></div>
+
+    <div class="bar" id="bar" style="display: none">
+      <div class="t">Предложенный порядок</div>
+      <div class="s" id="savings"></div>
+      <div class="a">
+        <button class="btn btn-green" id="applyBtn">Применить</button>
+        <button class="btn btn-default" id="cancelBtn">Отменить</button>
+      </div>
+    </div>
+
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Edit sheet -->
+    <div class="sheet" id="editSheet">
+      <div class="grip"></div>
+      <h2 id="editTitle">Кадр</h2>
+      <div class="field"><label>№ сцены</label><input id="f_scene" /></div>
+      <div class="field"><label>Длительность (мин)</label><input id="f_dur" type="number" min="0" /></div>
+      <div class="field"><label>Локация / декорация</label><input id="f_loc" /></div>
+      <div class="field">
+        <label>Режим</label>
+        <div class="seg" id="f_mode">
+          <button data-v="ДЕНЬ">ДЕНЬ</button>
+          <button data-v="НОЧЬ">НОЧЬ</button>
+        </div>
+      </div>
+      <div class="field"><label>Актёры (через запятую)</label><input id="f_actors" /></div>
+      <div class="field"><label>Описание кадра</label><textarea id="f_desc"></textarea></div>
+      <div class="field"><label>Текст кадра</label><textarea id="f_script"></textarea></div>
+      <div class="deptTitle">Свет</div>
+      <div class="field"><input id="f_light" placeholder="Схема света (для группировки)" /></div>
+      <div class="deptTitle">Камера</div>
+      <div class="field"><input id="f_camera" placeholder="Схема камеры" /></div>
+      <div class="deptTitle">Художка</div>
+      <div class="field"><input id="f_art" placeholder="Схема художки" /></div>
+      <div class="field"><label>Примечания</label><textarea id="f_notes"></textarea></div>
+      <div class="sheetActions">
+        <button class="btn btn-accent" id="saveBtn" style="flex: 1">Сохранить</button>
+        <button class="btn btn-default" id="delBtn" style="color: var(--red)">Удалить</button>
+      </div>
+    </div>
+
+    <!-- Meeting sheet -->
+    <div class="sheet" id="meetingSheet">
+      <div class="grip"></div>
+      <h2>Изменения после встречи</h2>
+      <p style="color: var(--text2); font-size: 13px; margin-bottom: 14px; line-height: 1.5">
+        Внесите структурированное изменение — план учтёт его при следующей
+        авто-расстановке.
+      </p>
+      <div class="field">
+        <label>Действие</label>
+        <select id="m_type">
+          <option value="first">Снять сцену первой</option>
+          <option value="fix">Зафиксировать время сцены</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Сцена</label>
+        <select id="m_scene"></select>
+      </div>
+      <div class="field" id="m_timeWrap" style="display: none">
+        <label>Время (ЧЧ:ММ)</label><input id="m_time" placeholder="21:00" />
+      </div>
+      <div class="sheetActions">
+        <button class="btn btn-green" id="m_apply" style="flex: 1">Применить и пересобрать</button>
+      </div>
+    </div>
+
+    <!-- Transition (перестановка) sheet -->
+    <div class="sheet" id="transitionSheet">
+      <div class="grip"></div>
+      <h2>Перестановка</h2>
+      <div class="field"><label>Время на перестановку (мин) — пусто = авто</label><input id="t_min" type="number" min="0" /></div>
+      <div class="field"><label>Свет — что меняем</label><textarea id="t_light" placeholder="например: перевесить приборы на контровой"></textarea></div>
+      <div class="field"><label>Камера — что меняем</label><textarea id="t_camera" placeholder="например: поставить на кран, объектив 35мм"></textarea></div>
+      <div class="field"><label>Художка — что меняем</label><textarea id="t_art" placeholder="например: накрыть стол, убрать вазу"></textarea></div>
+      <div class="sheetActions"><button class="btn btn-accent" id="t_save" style="flex: 1">Сохранить</button></div>
+    </div>
+
+    <script>
+      // ─── Конфиг таймингов (минуты) ───────────────────────────────────────
+      const cfg = { dayStart: 8 * 60, move: 30, relight: 20, recam: 10, reart: 10 };
+
+      // ─── Пример кадров (нарочно вперемешку по локациям) ──────────────────
+      let shots = [
+        { id: 1, scene: '12', location: 'Кухня', dayNight: 'ДЕНЬ', intExt: 'ИНТ', light: 'мягкий', camera: 'общий', art: '', dur: 40, actors: ['Анна', 'Пётр'], desc: 'Завтрак: Анна готовит, входит Пётр', script: 'АННА: Опять проспал?', notes: '', photo: null, pinned: false, fixed: null },
+        { id: 2, scene: '5', location: 'Двор', dayNight: 'ДЕНЬ', intExt: 'НАТ', light: 'солнце', camera: 'общий', art: '', dur: 30, actors: ['Пётр'], desc: 'Пётр выходит из дома во двор', script: '', notes: '', photo: null, pinned: false, fixed: null },
+        { id: 3, scene: '13', location: 'Кухня', dayNight: 'ДЕНЬ', intExt: 'ИНТ', light: 'мягкий', camera: 'крупный', art: '', dur: 25, actors: ['Анна'], desc: 'Анна убирает со стола (крупный план)', script: '', notes: '', photo: null, pinned: false, fixed: null },
+        { id: 4, scene: '8', location: 'Двор', dayNight: 'ДЕНЬ', intExt: 'НАТ', light: 'контровой', camera: 'общий', art: '', dur: 35, actors: ['Анна', 'Пётр'], desc: 'Ссора во дворе (контровой свет)', script: 'ПЁТР: Так больше нельзя!', notes: '', photo: null, pinned: false, fixed: null },
+        { id: 5, scene: '20', location: 'Спальня', dayNight: 'НОЧЬ', intExt: 'ИНТ', light: 'ночь', camera: 'общий', art: '', dur: 50, actors: ['Анна'], desc: 'Анна не может уснуть', script: '', notes: 'нужен дым', photo: null, pinned: false, fixed: null },
+        { id: 6, scene: '6', location: 'Двор', dayNight: 'ДЕНЬ', intExt: 'НАТ', light: 'солнце', camera: 'общий', art: '', dur: 20, actors: ['Пётр'], desc: 'Пётр курит у забора', script: '', notes: '', photo: null, pinned: false, fixed: null },
+      ];
+      // Поля перестановки (перед кадром): setup — время (мин, null=авто), *Note — что меняем.
+      shots.forEach((s) => {
+        if (s.setup === undefined) s.setup = null;
+        s.lightNote = s.lightNote || '';
+        s.cameraNote = s.cameraNote || '';
+        s.artNote = s.artNote || '';
+      });
+      let nextId = 7;
+      let preview = null; // { order:[shots], before, after }
+      let editingId = null;
+
+      // ─── Оптимизатор (тот же принцип, что в приложении) ──────────────────
+      const norm = (s) => (s || '').trim().toLowerCase();
+      const changed = (a, b) => { const x = norm(a), y = norm(b); return x !== '' && y !== '' && x !== y; };
+      function transition(a, b) {
+        if (b.setup != null) return Math.max(0, b.setup); // ручное время имеет приоритет
+        if (changed(a.location, b.location)) return cfg.move;
+        let m = 0;
+        if (changed(a.light, b.light)) m = Math.max(m, cfg.relight);
+        if (changed(a.camera, b.camera)) m = Math.max(m, cfg.recam);
+        if (changed(a.art, b.art)) m = Math.max(m, cfg.reart);
+        return m;
+      }
+      function transitionInfo(a, b) {
+        return {
+          minutes: transition(a, b),
+          manual: b.setup != null,
+          move: changed(a.location, b.location),
+          light: changed(a.light, b.light) || !!b.lightNote,
+          camera: changed(a.camera, b.camera) || !!b.cameraNote,
+          art: changed(a.art, b.art) || !!b.artNote,
+          lightNote: b.lightNote,
+          cameraNote: b.cameraNote,
+          artNote: b.artNote,
+        };
+      }
+      function schedule(order) {
+        const sched = {}; let clock = cfg.dayStart; const conflicts = new Set();
+        for (let i = 0; i < order.length; i++) {
+          const s = order[i]; let start = clock;
+          if (s.pinned && s.fixed != null) { if (s.fixed < clock) conflicts.add(s.id); else start = s.fixed; }
+          const end = start + s.dur; sched[s.id] = { start, end };
+          clock = i < order.length - 1 ? end + transition(s, order[i + 1]) : end;
+        }
+        return { sched, end: clock, conflicts };
+      }
+      function metrics(order) {
+        const { sched, end } = schedule(order);
+        let loc = 0, li = 0, ca = 0, ar = 0, mo = 0;
+        for (let i = 0; i < order.length - 1; i++) {
+          const a = order[i], b = order[i + 1];
+          if (changed(a.location, b.location)) loc++;
+          else { if (changed(a.light, b.light)) li++; if (changed(a.camera, b.camera)) ca++; if (changed(a.art, b.art)) ar++; }
+          if (changed(a.dayNight, b.dayNight)) mo++;
+        }
+        const sp = {};
+        order.forEach((s) => (s.actors || []).forEach((a) => { if (!a) return; const sc = sched[s.id]; if (!sp[a]) sp[a] = { min: sc.start, max: sc.end, dur: s.dur }; else { sp[a].min = Math.min(sp[a].min, sc.start); sp[a].max = Math.max(sp[a].max, sc.end); sp[a].dur += s.dur; } }));
+        let idle = 0; Object.values(sp).forEach((x) => (idle += Math.max(0, x.max - x.min - x.dur)));
+        return { loc, li, ca, ar, mo, idle, wrap: end - cfg.dayStart };
+      }
+      // Веса «слипания» одинаковых позиций (как в приложении): локация >> свет > камера > художка.
+      const W = { move: 30, light: 20, cam: 12, art: 6, mode: 5 };
+      const costOf = (o) => { const m = metrics(o); return m.wrap + m.idle + W.move * m.loc + W.light * m.li + W.cam * m.ca + W.art * m.ar + W.mode * m.mo; };
+      const dnRank = (s) => { const n = norm(s); if (n === 'день') return 0; if (n === '') return 1; return 2; };
+      function optimize(list) {
+        const orig = list.map((s, i) => ({ ...s, _i: i }));
+        const before = metrics(orig);
+        const pinned = {}; const movable = [];
+        orig.forEach((s, i) => { if (s.pinned) pinned[i] = s; else movable.push(s); });
+        const assemble = (mv) => { const out = []; let mi = 0; for (let i = 0; i < orig.length; i++) out[i] = pinned[i] !== undefined ? pinned[i] : mv[mi++]; return out; };
+        const seed = movable.slice().sort((a, b) => dnRank(a.dayNight) - dnRank(b.dayNight) || norm(a.location).localeCompare(norm(b.location)) || norm(a.light).localeCompare(norm(b.light)) || norm(a.camera).localeCompare(norm(b.camera)) || norm(a.art).localeCompare(norm(b.art)) || a._i - b._i);
+        const twoOpt = (start) => {
+          let best = start, bc = costOf(assemble(best)), imp = true, g = 0;
+          while (imp && g < start.length * start.length + 10) { imp = false; g++;
+            for (let i = 0; i < best.length - 1; i++) for (let j = i + 1; j < best.length; j++) {
+              const c = best.slice(0, i).concat(best.slice(i, j + 1).reverse(), best.slice(j + 1));
+              const cc = costOf(assemble(c)); if (cc < bc - 1e-9) { best = c; bc = cc; imp = true; }
+            } }
+          return { mv: best, c: bc };
+        };
+        const a = twoOpt(seed), b = twoOpt(movable);
+        const order = assemble(a.c <= b.c ? a.mv : b.mv);
+        return { order: order.map((s) => list.find((x) => x.id === s.id)), before, after: metrics(order) };
+      }
+
+      // ─── Утилиты ─────────────────────────────────────────────────────────
+      const hhmm = (m) => { const t = ((Math.round(m) % 1440) + 1440) % 1440; return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
+      const parseHHMM = (v) => { const m = /^(\d{1,2}):(\d{2})$/.exec((v || '').trim()); if (!m) return null; const h = +m[1], mm = +m[2]; return h > 23 || mm > 59 ? null : h * 60 + mm; };
+
+      // ─── Рендер ────────────────────────────────────────────────────────────
+      function render() {
+        const order = preview ? preview.order : shots;
+        const { sched, conflicts } = schedule(order);
+        document.getElementById('meta').textContent = 'начало ' + hhmm(cfg.dayStart) + ' · кадров: ' + shots.length;
+        const list = document.getElementById('list');
+        list.innerHTML = '';
+        order.forEach((s, i) => {
+          const prev = i > 0 ? order[i - 1] : null;
+          const sc = sched[s.id];
+          if (prev) {
+            const t = transitionInfo(prev, s);
+            if (t.minutes > 0 || t.move || t.light || t.camera || t.art) {
+              const depts = [];
+              if (t.light) depts.push('свет');
+              if (t.camera) depts.push('камера');
+              if (t.art) depts.push('художка');
+              const detail = t.move ? ['новая локация', ...depts] : depts;
+              const notes = [];
+              if (t.lightNote) notes.push('<span><b>свет:</b> ' + t.lightNote + '</span>');
+              if (t.cameraNote) notes.push('<span><b>камера:</b> ' + t.cameraNote + '</span>');
+              if (t.artNote) notes.push('<span><b>художка:</b> ' + t.artNote + '</span>');
+              const strip = document.createElement('div');
+              strip.className = 'transition';
+              strip.dataset.transition = s.id;
+              strip.innerHTML =
+                '<div class="transitionHead"><span>' + (t.move ? '🚚' : '🔧') + '</span>' +
+                '<span class="transitionTime">' + (t.move ? 'Переезд' : 'Перестановка') + ' · ' + t.minutes + ' мин</span>' +
+                (detail.length ? '<span>' + detail.join(' · ') + '</span>' : '') +
+                '<span class="transitionEdit">✎ изменить</span></div>' +
+                (notes.length ? '<div class="transitionNotes">' + notes.join('') + '</div>' : '');
+              list.appendChild(strip);
+            }
+          }
+          const el = document.createElement('div');
+          el.className = 'card' + (conflicts.has(s.id) ? ' conflict' : '');
+          const chips = (s.actors || []).slice(0, 3).map((a) => '<span class="chip">' + a + '</span>').join('') + ((s.actors || []).length > 3 ? '<span class="chip">+' + (s.actors.length - 3) + '</span>' : '');
+          const bl = (label, key) => s[key] ? '<span class="badge' + (changed(prev && prev[key], s[key]) ? ' active' : '') + '">' + label + '</span>' : '';
+          el.innerHTML =
+            (preview ? '' : '<div class="rowbtns"><button class="iconbtn" data-up="' + s.id + '">▲</button><button class="iconbtn" data-down="' + s.id + '">▼</button></div>') +
+            '<button class="thumb" data-photo="' + s.id + '">' + (s.photo ? '<img src="' + s.photo + '"/>' : '🎬') + '</button>' +
+            '<div class="body" data-edit="' + s.id + '">' +
+              '<div class="hrow"><span class="scene">' + (s.scene || '—') + '</span>' +
+              '<span class="time">' + hhmm(sc.start) + '–' + hhmm(sc.end) + '</span>' +
+              '<span class="dur">' + s.dur + ' мин</span>' +
+              (s.pinned ? '<span class="pin">📌</span>' : '') +
+              '<span class="mode">' + [s.intExt, s.dayNight].filter(Boolean).join(' · ') + '</span></div>' +
+              (s.desc ? '<div class="desc">' + s.desc + '</div>' : '') +
+              (s.script ? '<div class="script">' + s.script + '</div>' : '') +
+              (chips ? '<div class="chips">' + chips + '</div>' : '') +
+              '<div class="badges">' + (s.location ? '<span class="loc">📍 ' + s.location + '</span>' : '') +
+              bl('свет', 'light') + bl('камера', 'camera') + bl('художка', 'art') +
+              (s.notes ? '<span>📝</span>' : '') + '</div>' +
+              (preview ? '' : '<div class="cardhint">нажмите, чтобы редактировать · ▲▼ — порядок · 🎬 — фото</div>') +
+            '</div>';
+          list.appendChild(el);
+        });
+
+        document.getElementById('bar').style.display = preview ? 'block' : 'none';
+        document.getElementById('autoBtn').disabled = !!preview;
+        if (preview) {
+          const b = preview.before, a = preview.after;
+          const parts = [];
+          const d = (x) => x > 0 ? x : 0;
+          if (d(b.loc - a.loc)) parts.push('−' + (b.loc - a.loc) + ' переезд.');
+          if (d(b.li - a.li)) parts.push('−' + (b.li - a.li) + ' света');
+          if (d(b.ca - a.ca)) parts.push('−' + (b.ca - a.ca) + ' камеры');
+          if (d(b.idle - a.idle)) parts.push('−' + (b.idle - a.idle) + ' мин простоя');
+          parts.push('смена ' + hhmm(cfg.dayStart + b.wrap) + ' → ' + hhmm(cfg.dayStart + a.wrap));
+          document.getElementById('savings').innerHTML = parts.map((p) => '<span>' + p + '</span>').join('');
+        }
+      }
+
+      // ─── События списка ──────────────────────────────────────────────────
+      document.getElementById('list').addEventListener('click', (e) => {
+        const up = e.target.closest('[data-up]'); const down = e.target.closest('[data-down]');
+        const photo = e.target.closest('[data-photo]'); const edit = e.target.closest('[data-edit]');
+        const trans = e.target.closest('[data-transition]');
+        if (trans) return openTransition(+trans.dataset.transition);
+        if (up) return move(+up.dataset.up, -1);
+        if (down) return move(+down.dataset.down, 1);
+        if (photo) return pickPhoto(+photo.dataset.photo);
+        if (edit) return openEdit(+edit.dataset.edit);
+      });
+      function move(id, dir) {
+        const i = shots.findIndex((s) => s.id === id); const j = i + dir;
+        if (j < 0 || j >= shots.length) return;
+        [shots[i], shots[j]] = [shots[j], shots[i]]; render();
+      }
+      function pickPhoto(id) {
+        const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+        inp.onchange = () => { const f = inp.files[0]; if (f) { const s = shots.find((x) => x.id === id); s.photo = URL.createObjectURL(f); render(); } };
+        inp.click();
+      }
+
+      // ─── Авто-последовательность ─────────────────────────────────────────
+      document.getElementById('autoBtn').onclick = () => { preview = optimize(shots); render(); };
+      document.getElementById('cancelBtn').onclick = () => { preview = null; render(); };
+      document.getElementById('applyBtn').onclick = () => { shots = preview.order.slice(); preview = null; render(); };
+
+      // ─── Добавить кадр ───────────────────────────────────────────────────
+      document.getElementById('addBtn').onclick = () => {
+        shots.push({ id: nextId++, scene: '', location: '', dayNight: 'ДЕНЬ', intExt: 'ИНТ', light: '', camera: '', art: '', dur: 30, actors: [], desc: '', script: '', notes: '', photo: null, pinned: false, fixed: null });
+        openEdit(shots[shots.length - 1].id);
+        render();
+      };
+
+      // ─── Редактирование кадра ────────────────────────────────────────────
+      const overlay = document.getElementById('overlay');
+      const editSheet = document.getElementById('editSheet');
+      const meetingSheet = document.getElementById('meetingSheet');
+      const transitionSheet = document.getElementById('transitionSheet');
+      function closeSheets() { overlay.classList.remove('open'); editSheet.classList.remove('open'); meetingSheet.classList.remove('open'); transitionSheet.classList.remove('open'); editingId = null; transEditId = null; }
+      overlay.onclick = closeSheets;
+
+      // ─── Редактирование перестановки (перед кадром) ──────────────────────
+      let transEditId = null;
+      function openTransition(id) {
+        const s = shots.find((x) => x.id === id);
+        if (!s) return;
+        transEditId = id;
+        document.getElementById('t_min').value = s.setup != null ? s.setup : '';
+        document.getElementById('t_light').value = s.lightNote || '';
+        document.getElementById('t_camera').value = s.cameraNote || '';
+        document.getElementById('t_art').value = s.artNote || '';
+        overlay.classList.add('open');
+        transitionSheet.classList.add('open');
+      }
+      document.getElementById('t_save').onclick = () => {
+        const s = shots.find((x) => x.id === transEditId);
+        if (!s) return;
+        const v = document.getElementById('t_min').value.trim();
+        s.setup = v === '' ? null : (Number(v) || 0);
+        s.lightNote = document.getElementById('t_light').value.trim();
+        s.cameraNote = document.getElementById('t_camera').value.trim();
+        s.artNote = document.getElementById('t_art').value.trim();
+        closeSheets();
+        render();
+      };
+
+      let modeVal = 'ДЕНЬ';
+      document.querySelectorAll('#f_mode button').forEach((b) => (b.onclick = () => { modeVal = b.dataset.v; document.querySelectorAll('#f_mode button').forEach((x) => x.classList.toggle('on', x.dataset.v === modeVal)); }));
+
+      function openEdit(id) {
+        const s = shots.find((x) => x.id === id); if (!s) return;
+        editingId = id;
+        document.getElementById('editTitle').textContent = 'Сцена ' + (s.scene || '');
+        f_scene.value = s.scene; f_dur.value = s.dur; f_loc.value = s.location;
+        f_actors.value = (s.actors || []).join(', '); f_desc.value = s.desc; f_script.value = s.script;
+        f_light.value = s.light; f_camera.value = s.camera; f_art.value = s.art; f_notes.value = s.notes;
+        modeVal = s.dayNight || 'ДЕНЬ';
+        document.querySelectorAll('#f_mode button').forEach((x) => x.classList.toggle('on', x.dataset.v === modeVal));
+        overlay.classList.add('open'); editSheet.classList.add('open');
+      }
+      document.getElementById('saveBtn').onclick = () => {
+        const s = shots.find((x) => x.id === editingId); if (!s) return;
+        s.scene = f_scene.value.trim(); s.dur = +f_dur.value || 0; s.location = f_loc.value.trim();
+        s.actors = f_actors.value.split(',').map((x) => x.trim()).filter(Boolean);
+        s.desc = f_desc.value.trim(); s.script = f_script.value.trim();
+        s.light = f_light.value.trim(); s.camera = f_camera.value.trim(); s.art = f_art.value.trim();
+        s.notes = f_notes.value.trim(); s.dayNight = modeVal;
+        closeSheets(); render();
+      };
+      document.getElementById('delBtn').onclick = () => { shots = shots.filter((x) => x.id !== editingId); closeSheets(); render(); };
+
+      // ─── Изменения после встречи ─────────────────────────────────────────
+      const mType = document.getElementById('m_type'); const mScene = document.getElementById('m_scene'); const mTimeWrap = document.getElementById('m_timeWrap');
+      mType.onchange = () => (mTimeWrap.style.display = mType.value === 'fix' ? 'block' : 'none');
+      document.getElementById('meetingBtn').onclick = () => {
+        mScene.innerHTML = shots.map((s) => '<option value="' + s.id + '">Сцена ' + (s.scene || s.id) + '</option>').join('');
+        mTimeWrap.style.display = mType.value === 'fix' ? 'block' : 'none';
+        overlay.classList.add('open'); meetingSheet.classList.add('open');
+      };
+      document.getElementById('m_apply').onclick = () => {
+        const id = +mScene.value; const s = shots.find((x) => x.id === id); if (!s) return;
+        if (mType.value === 'first') { shots = [s, ...shots.filter((x) => x.id !== id)]; s.pinned = true; }
+        else { const t = parseHHMM(document.getElementById('m_time').value); if (t != null) { s.pinned = true; s.fixed = t; } }
+        closeSheets(); preview = optimize(shots); render();
+      };
+
+      render();
+    </script>
+  </body>
+</html>

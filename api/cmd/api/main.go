@@ -77,6 +77,8 @@ func main() {
 		TelegramAPIBaseURL:   cfg.TelegramAPIBaseURL,
 		TelegramProxySecret:  cfg.TelegramProxySecret,
 		Storage:              storage,
+		UploadDir:            cfg.UploadDir,
+		UploadBaseURL:        cfg.UploadBaseURL,
 	})
 
 	// Initialize handlers
@@ -157,12 +159,18 @@ func main() {
 	// Register routes
 	handlers.RegisterRoutes(router)
 
-	// Server
+	// Serve uploaded files (storyboard photos) from local disk at /uploads/*
+	if err := os.MkdirAll(cfg.UploadDir, 0o755); err != nil {
+		log.Printf("failed to create upload dir %s: %v", cfg.UploadDir, err)
+	}
+	router.Static("/uploads", cfg.UploadDir)
+
+	// Server (increased read timeout so photo uploads on mobile don't time out)
 	srv := &http.Server{
 		Addr:         ":" + cfg.Port,
 		Handler:      router,
-		ReadTimeout:  10 * time.Second,
-		WriteTimeout: 10 * time.Second,
+		ReadTimeout:  60 * time.Second,
+		WriteTimeout: 30 * time.Second,
 	}
 
 	// Graceful shutdown
